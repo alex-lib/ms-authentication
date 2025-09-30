@@ -1,0 +1,158 @@
+package ru.skillbox.socialnetwork.authentication.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import ru.skillbox.socialnetwork.authentication.entities.RefreshToken;
+import ru.skillbox.socialnetwork.authentication.entities.Role;
+import ru.skillbox.socialnetwork.authentication.entities.RoleType;
+import ru.skillbox.socialnetwork.authentication.entities.User;
+import ru.skillbox.socialnetwork.authentication.events.ChangedEmailEvent;
+import ru.skillbox.socialnetwork.authentication.events.ChangedPasswordEvent;
+import ru.skillbox.socialnetwork.authentication.events.NewUserRegisteredEvent;
+import ru.skillbox.socialnetwork.authentication.exceptions.EntityNotFoundException;
+import ru.skillbox.socialnetwork.authentication.exceptions.RefreshTokenException;
+import ru.skillbox.socialnetwork.authentication.mappers.UserMapper;
+import ru.skillbox.socialnetwork.authentication.security.AppUserDetails;
+import ru.skillbox.socialnetwork.authentication.security.jwt.JwtUtils;
+import ru.skillbox.socialnetwork.authentication.repositories.UserRepository;
+import ru.skillbox.socialnetwork.authentication.service.RefreshTokenService;
+import ru.skillbox.socialnetwork.authentication.service.SecurityService;
+import ru.skillbox.socialnetwork.authentication.web.model.*;
+
+import java.util.*;
+
+@Service
+@RequiredArgsConstructor
+public class SecurityServiceImpl implements SecurityService {
+
+    private final AuthenticationManager authenticationManager;
+
+    private final JwtUtils jwtUtils;
+
+    private final RefreshTokenService refreshTokenService;
+
+    private final UserRepository userRepository;
+
+    private final PasswordEncoder passwordEncoder;
+
+    private final KafkaTemplate<String, NewUserRegisteredEvent> kafkaTemplate;
+
+    private final UserMapper userMapper;
+
+    private final JavaMailSender mailSender;
+
+    @Value("${spring.mail.username}")
+    private String senderEmail;
+
+    @Value("${app.kafka.kafkaUserTopic}")
+    private String topicName;
+
+    @Transactional
+    @Override
+    public void register(CreateUserRequest createUserRequest) {
+        var user = User.builder()
+                .lastName(createUserRequest.getLastName())
+                .firstName(createUserRequest.getFirstName())
+                .email(createUserRequest.getEmail())
+                .password(passwordEncoder.encode(createUserRequest.getPassword2()))
+                .build();
+        Role role = Role.from(RoleType.ROLE_USER, user);
+        user.setRoles(new HashSet<>(Set.of(role)));
+        userRepository.save(user);
+        kafkaTemplate.send(topicName, userMapper.userToNewUserRegisteredEvent(user));
+    }
+
+    @Transactional
+    @Override
+    public RefreshTokenResponse refreshToken(RefreshTokenRequest request) {
+        String requestRefreshToken = request.getRefreshToken();
+        return refreshTokenService.findByRefreshToken(requestRefreshToken)
+                .map(refreshTokenService::checkRefreshToken)
+                .map(RefreshToken::getUserId)
+                .map(userId -> {
+                    User tokenOwner = userRepository.findById(userId).orElseThrow(() ->
+                            new RefreshTokenException("Exception trying to get token for userId: " + userId));
+                    String token = jwtUtils.generateTokenFromId(tokenOwner.getId());
+                    return new RefreshTokenResponse(token, refreshTokenService.createRefreshToken(userId).getToken());
+                }).orElseThrow(() -> new RefreshTokenException(requestRefreshToken, "Refresh token not found"));
+    }
+
+    @Override
+    public void logout() {
+        var currentPrincipal = SecurityContextHolder.getContext().getAuthentication();
+        if (currentPrincipal instanceof AppUserDetails userDetails) {
+            UUID userId = userDetails.getId();
+            refreshTokenService.deleteByUserId(userId);
+        }
+    }
+
+    @Override
+    public LoginResponse authenticateUser(LoginRequest loginRequest) {
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
+        RefreshToken refreshToken = refreshTokenService.createRefreshToken(userDetails.getId());
+        return LoginResponse.builder()
+                .accessToken(jwtUtils.generateJwtToken(userDetails))
+                .refreshToken(refreshToken.getToken())
+                .build();
+    }
+
+    @Override
+    public Boolean validateToken(String authHeader) {
+        return jwtUtils.validate(authHeader);
+    }
+
+    @Transactional
+    @Override
+    public Response changePassword(ChangedPasswordEvent event) {
+        User user = userRepository.findById(event.getId()).orElseThrow(() -> new EntityNotFoundException("User not found"));
+        user.setPassword(passwordEncoder.encode(event.getNewPassword()));
+        userRepository.save(user);
+        return new Response("Password changed successfully");
+    }
+
+    @Transactional
+    @Override
+    public Response changeEmail(ChangedEmailEvent event) {
+        User user = userRepository.findById(event.getId()).orElseThrow(() -> new EntityNotFoundException("User not found"));
+        user.setEmail(event.getNewEmail());
+        userRepository.save(user);
+        return new Response("Email changed successfully");
+    }
+
+    @Override
+    public Response recoveryPassword(RecoveryPassportRequest request) {
+
+        String email = request.getEmail();
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new EntityNotFoundException("User with such email not found"));
+
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(senderEmail);
+        message.setTo(email);
+        message.setSubject("Смена пароля");
+
+        String text = String.format(
+                "Привет, %s\n\n %s" +
+                        "Вы запросили восстановление пароля.\n" +
+                        "Вот ваш пароль: %s\n\n",
+                user.getFirstName(), user.getLastName(), user.getPassword()
+        );
+
+        message.setText(text);
+        mailSender.send(message);
+
+        return new Response("Email with password has been sent to your email. Please check your inbox.");
+    }
+}

@@ -1,0 +1,26 @@
+app:
+  kafka:
+    kafkaUserTopic: "user-topic"
+    kafkaGroupId: "kafka-group-id"
+    kafkaUserStatusTopic: "user-status-topic"
+    kafkaUserPasswordChanged: "user.password.changed"
+    kafkaUserEmailChanged: "user.email.changed"
+  jwt:
+    secret: "key"
+    tokenExpiration: 6000s
+    refreshTokenExpiration: 70m
+
+spring:
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username:
+    password:
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  kafka:
+    bootstrap-servers: localhost:9092
