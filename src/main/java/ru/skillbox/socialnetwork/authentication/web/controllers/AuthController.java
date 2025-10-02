@@ -1,6 +1,7 @@
 package ru.skillbox.socialnetwork.authentication.web.controllers;
 
-import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -11,6 +12,7 @@ import ru.skillbox.socialnetwork.authentication.events.ChangedEmailEvent;
 import ru.skillbox.socialnetwork.authentication.events.ChangedPasswordEvent;
 import ru.skillbox.socialnetwork.authentication.exceptions.AlreadyExitsException;
 import ru.skillbox.socialnetwork.authentication.repositories.UserRepository;
+import ru.skillbox.socialnetwork.authentication.service.CaptchaService;
 import ru.skillbox.socialnetwork.authentication.service.SecurityService;
 import ru.skillbox.socialnetwork.authentication.web.model.*;
 
@@ -23,25 +25,24 @@ public class AuthController {
 
     private final SecurityService securityService;
 
-    private final double v3Threshold = 0.5;
+    private final CaptchaService captchaService;
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/register")
-    public Response registerUser(@RequestBody CreateUserRequest createUserRequest, HttpServletRequest request) {
-
-        if (userRepository.existsByEmail(createUserRequest.getEmail())) {
+    public Response registerUser(@RequestBody CreateUserRequest request,
+                                 @CookieValue(value = "CAPTCHA_SECRET", required = false) String secret) {
+        if (userRepository.existsByEmail(request.getEmail())) {
             throw new AlreadyExitsException("Email already exists");
         }
-
-        if (!createUserRequest.getPassword1().equals(createUserRequest.getPassword2())) {
+        if (!request.getPassword1().equals(request.getPassword2())) {
             throw new RuntimeException("Passwords do not match");
         }
-
-        //TODO: ADD CAPTCHA VALIDATION
-
-        securityService.register(createUserRequest);
+        if (!captchaService.validateCaptcha(secret, request.getCaptchaCode())) {
+            throw new RuntimeException("Invalid captcha");
+        }
+        securityService.register(request);
         return new Response(String.format("User %s %s registered successfully",
-                createUserRequest.getFirstName(), createUserRequest.getLastName()));
+                request.getFirstName(), request.getLastName()));
     }
 
     @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
@@ -91,5 +92,14 @@ public class AuthController {
         return securityService.validateToken(token);
     }
 
-    //TODO: CREATE CAPTCHA METHOD
+    @GetMapping("/captcha")
+    public CaptchaDto getCaptcha(HttpServletResponse response) {
+        CaptchaDto captchaDto = captchaService.generateCaptcha();
+        Cookie cookie = new Cookie("CAPTCHA_SECRET", captchaDto.getSecret());
+        cookie.setHttpOnly(true);
+        cookie.setPath("/");
+        cookie.setMaxAge(5 * 60);
+        response.addCookie(cookie);
+        return captchaDto;
+    }
 }

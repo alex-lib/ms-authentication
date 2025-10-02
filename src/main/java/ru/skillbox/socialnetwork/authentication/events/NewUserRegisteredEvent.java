@@ -2,7 +2,7 @@ package ru.skillbox.socialnetwork.authentication.events;
 
 import lombok.Builder;
 import lombok.Data;
-import ru.skillbox.socialnetwork.authentication.entities.RoleType;
+import ru.skillbox.socialnetwork.authentication.entities.user.RoleType;
 import java.util.Set;
 import java.util.UUID;
 

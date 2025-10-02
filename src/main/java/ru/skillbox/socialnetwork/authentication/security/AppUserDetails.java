@@ -3,8 +3,8 @@ package ru.skillbox.socialnetwork.authentication.security;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-import ru.skillbox.socialnetwork.authentication.entities.Role;
-import ru.skillbox.socialnetwork.authentication.entities.User;
+import ru.skillbox.socialnetwork.authentication.entities.user.Role;
+import ru.skillbox.socialnetwork.authentication.entities.user.User;
 
 import java.util.Collection;
 import java.util.UUID;

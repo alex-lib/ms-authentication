@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.authentication.entities;
+package ru.skillbox.socialnetwork.authentication.entities.user;
 
 import jakarta.persistence.*;
 import lombok.*;

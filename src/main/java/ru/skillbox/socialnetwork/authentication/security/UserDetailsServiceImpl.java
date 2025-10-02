@@ -5,7 +5,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-import ru.skillbox.socialnetwork.authentication.entities.User;
+import ru.skillbox.socialnetwork.authentication.entities.user.User;
 import ru.skillbox.socialnetwork.authentication.repositories.UserRepository;
 
 @Service
