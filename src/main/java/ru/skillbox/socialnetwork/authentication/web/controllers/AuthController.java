@@ -3,6 +3,7 @@ package ru.skillbox.socialnetwork.authentication.web.controllers;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
@@ -43,18 +44,21 @@ public class AuthController {
                 createUserRequest.getFirstName(), createUserRequest.getLastName()));
     }
 
+    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
     @ResponseStatus(HttpStatus.OK)
     @PostMapping("/refresh")
     public RefreshTokenResponse refreshToken(@RequestBody RefreshTokenRequest request) {
         return securityService.refreshToken(request);
     }
 
+    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
     @ResponseStatus(HttpStatus.OK)
     @PostMapping("/password/recovery/")
     public Response recoveryPassword(@RequestBody RecoveryPassportRequest request) {
         return securityService.recoveryPassword(request);
     }
 
+    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
     @ResponseStatus(HttpStatus.OK)
     @PostMapping("/logout")
     public Response logoutUser(@AuthenticationPrincipal UserDetails userDetails) {
@@ -62,6 +66,7 @@ public class AuthController {
         return new Response("Logged out successfully, user: " + userDetails.getUsername());
     }
 
+    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
     @ResponseStatus(HttpStatus.OK)
     @PostMapping("/login")
     public LoginResponse authUser(@RequestBody LoginRequest loginRequest) {

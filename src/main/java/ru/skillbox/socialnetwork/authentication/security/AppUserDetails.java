@@ -19,10 +19,6 @@ public class AppUserDetails implements UserDetails {
         return user.getId();
     }
 
-    public String getEmail() {
-        return user.getEmail();
-    }
-
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return user.getRoles().stream().map(Role::toAuthority).collect(Collectors.toSet());
@@ -35,7 +31,7 @@ public class AppUserDetails implements UserDetails {
 
     @Override
     public String getUsername() {
-        return user.getFirstName() + user.getLastName();
+        return user.getEmail();
     }
 
     @Override

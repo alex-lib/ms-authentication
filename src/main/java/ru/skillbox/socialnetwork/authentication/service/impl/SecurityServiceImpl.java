@@ -134,7 +134,6 @@ public class SecurityServiceImpl implements SecurityService {
 
     @Override
     public Response recoveryPassword(RecoveryPassportRequest request) {
-
         String email = request.getEmail();
         User user = userRepository.findByEmail(email).orElseThrow(() -> new EntityNotFoundException("User with such email not found"));
 
