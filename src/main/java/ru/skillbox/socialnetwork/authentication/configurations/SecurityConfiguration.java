@@ -15,7 +15,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import ru.skillbox.socialnetwork.authentication.security.UserDetailsServiceImpl;
 import ru.skillbox.socialnetwork.authentication.security.jwt.JwtAuthenticationEntryPoint;
 import ru.skillbox.socialnetwork.authentication.security.jwt.JwtTokenFilter;
 
@@ -23,8 +22,6 @@ import ru.skillbox.socialnetwork.authentication.security.jwt.JwtTokenFilter;
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class SecurityConfiguration {
-
-    private final UserDetailsServiceImpl userDetailsService;
 
     private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
@@ -38,7 +35,6 @@ public class SecurityConfiguration {
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider();
-        authenticationProvider.setUserDetailsService(userDetailsService);
         authenticationProvider.setPasswordEncoder(passwordEncoder());
         return authenticationProvider;
     }
@@ -52,7 +48,7 @@ public class SecurityConfiguration {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationManager authenticationManager) throws Exception {
         http.authorizeHttpRequests((auth) -> auth
                 .requestMatchers("/api/v1/auth/register").permitAll()
-                .requestMatchers("/api/v1/auth/login").hasAnyRole("USER", "ADMIN")
+                .requestMatchers("/api/v1/auth/login").permitAll()
                 .requestMatchers("/api/v1/auth/refresh").hasAnyRole("USER", "ADMIN")
                 .requestMatchers("/api/v1/auth/password/recovery/**").hasAnyRole("USER", "ADMIN")
                 .requestMatchers("/api/v1/auth/logout").hasAnyRole("USER", "ADMIN")

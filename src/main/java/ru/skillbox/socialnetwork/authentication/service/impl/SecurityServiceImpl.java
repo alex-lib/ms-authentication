@@ -70,6 +70,10 @@ public class SecurityServiceImpl implements SecurityService {
         user.setRoles(new HashSet<>(Set.of(role)));
         userRepository.save(user);
         kafkaTemplate.send(topicName, userMapper.userToNewUserRegisteredEvent(user));
+
+        AppUserDetails userDetails = new AppUserDetails(user);
+        refreshTokenService.createRefreshToken(userDetails.getId());
+        jwtUtils.generateJwtToken(userDetails);
     }
 
     @Transactional
@@ -99,7 +103,7 @@ public class SecurityServiceImpl implements SecurityService {
     @Override
     public LoginResponse authenticateUser(LoginRequest loginRequest) {
         Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
+                new UsernamePasswordAuthenticationToken(loginRequest.getEmail(), loginRequest.getPassword()));
         SecurityContextHolder.getContext().setAuthentication(authentication);
         AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
         RefreshToken refreshToken = refreshTokenService.createRefreshToken(userDetails.getId());
@@ -110,8 +114,8 @@ public class SecurityServiceImpl implements SecurityService {
     }
 
     @Override
-    public Boolean validateToken(String authHeader) {
-        return jwtUtils.validate(authHeader);
+    public Boolean validateToken(String token) {
+        return jwtUtils.validate(token);
     }
 
     @Transactional

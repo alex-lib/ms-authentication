@@ -10,30 +10,33 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
-import ru.skillbox.socialnetwork.authentication.security.UserDetailsServiceImpl;
+import ru.skillbox.socialnetwork.authentication.entities.user.User;
+import ru.skillbox.socialnetwork.authentication.repositories.UserRepository;
+import ru.skillbox.socialnetwork.authentication.security.AppUserDetails;
 
 import java.io.IOException;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 @Slf4j
 @Component
 public class JwtTokenFilter extends OncePerRequestFilter {
-
     private final JwtUtils jwtUtils;
 
-    private final UserDetailsServiceImpl userDetailsService;
+    private final UserRepository userRepository;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         try {
             String jwtToken = getToken(request);
             if (jwtToken != null && jwtUtils.validate(jwtToken)) {
-                String username = jwtUtils.getUsername(jwtToken);
-                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                String userId = jwtUtils.getUserId(jwtToken);
+                UserDetails userDetails = loadUserById(java.util.UUID.fromString(userId));
 
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
@@ -53,5 +56,10 @@ public class JwtTokenFilter extends OncePerRequestFilter {
             return headerAuth.substring(7);
         }
         return null;
+    }
+
+    private UserDetails loadUserById(UUID userId) throws UsernameNotFoundException {
+        User user = userRepository.findById(userId).orElseThrow(() -> new UsernameNotFoundException("User not found with id: " + userId));
+        return new AppUserDetails(user);
     }
 }

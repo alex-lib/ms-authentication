@@ -14,7 +14,7 @@ public interface SecurityService {
 
     LoginResponse authenticateUser(LoginRequest loginRequest);
 
-    Boolean validateToken(String authHeader);
+    Boolean validateToken(String token);
 
     Response changePassword(ChangedPasswordEvent event);
 

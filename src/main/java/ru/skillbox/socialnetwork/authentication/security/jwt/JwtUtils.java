@@ -32,7 +32,7 @@ public class JwtUtils {
                 .compact();
     }
 
-    public String getUsername(String token) {
+    public String getUserId(String token) {
         return Jwts.parser().setSigningKey(jwtSecret).parseClaimsJws(token).getBody().getSubject();
     }
 
@@ -47,7 +47,7 @@ public class JwtUtils {
         } catch (ExpiredJwtException e) {
             log.error("Token is expired: {}", e.getMessage());
         } catch (UnsupportedJwtException e) {
-            log.error("Toke is unsupported: {}", e.getMessage());
+            log.error("Token is unsupported: {}", e.getMessage());
         } catch (IllegalArgumentException e) {
             log.error("Claims string is empty: {}", e.getMessage());
         }

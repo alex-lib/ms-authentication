@@ -20,17 +20,15 @@ import ru.skillbox.socialnetwork.authentication.web.model.*;
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
 public class AuthController {
-
     private final UserRepository userRepository;
 
     private final SecurityService securityService;
-
     private final CaptchaService captchaService;
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/register")
     public Response registerUser(@RequestBody CreateUserRequest request,
-                                 @CookieValue(value = "CAPTCHA_SECRET", required = false) String secret) {
+                                      @CookieValue(value = "CAPTCHA_SECRET", required = false) String secret) {
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new AlreadyExitsException("Email already exists");
         }
