@@ -15,6 +15,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import ru.skillbox.socialnetwork.authentication.security.UserDetailsServiceImpl;
 import ru.skillbox.socialnetwork.authentication.security.jwt.JwtAuthenticationEntryPoint;
 import ru.skillbox.socialnetwork.authentication.security.jwt.JwtTokenFilter;
 
@@ -24,7 +25,7 @@ import ru.skillbox.socialnetwork.authentication.security.jwt.JwtTokenFilter;
 public class SecurityConfiguration {
 
     private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
-
+    private final UserDetailsServiceImpl userDetailsService;
     private final JwtTokenFilter jwtTokenFilter;
 
     @Bean
@@ -35,6 +36,7 @@ public class SecurityConfiguration {
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider();
+        authenticationProvider.setUserDetailsService(userDetailsService);
         authenticationProvider.setPasswordEncoder(passwordEncoder());
         return authenticationProvider;
     }

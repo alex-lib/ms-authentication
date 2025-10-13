@@ -9,6 +9,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,6 +52,8 @@ public class SecurityServiceImpl implements SecurityService {
 
     private final JavaMailSender mailSender;
 
+    private final UserDetailsService userDetailsService;
+
     @Value("${spring.mail.username}")
     private String senderEmail;
 
@@ -69,11 +72,8 @@ public class SecurityServiceImpl implements SecurityService {
         Role role = Role.from(RoleType.ROLE_USER, user);
         user.setRoles(new HashSet<>(Set.of(role)));
         userRepository.save(user);
-        kafkaTemplate.send(topicName, userMapper.userToNewUserRegisteredEvent(user));
-
-        AppUserDetails userDetails = new AppUserDetails(user);
-        refreshTokenService.createRefreshToken(userDetails.getId());
-        jwtUtils.generateJwtToken(userDetails);
+        Optional<User> newUser = userRepository.findByEmail(createUserRequest.getEmail());
+        kafkaTemplate.send(topicName, userMapper.userToNewUserRegisteredEvent(newUser.get()));
     }
 
     @Transactional

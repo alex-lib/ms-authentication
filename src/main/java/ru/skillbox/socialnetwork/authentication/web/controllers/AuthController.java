@@ -86,8 +86,8 @@ public class AuthController {
 
     @ResponseStatus(HttpStatus.OK)
     @GetMapping("/validate")
-    public Boolean validateToken(@RequestBody String token) {
-        return securityService.validateToken(token);
+    public Boolean validateToken(@RequestBody ValidateTokenRequest request) {
+        return securityService.validateToken(request.getToken());
     }
 
     @GetMapping("/captcha")
