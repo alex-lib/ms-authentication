@@ -1,6 +1,11 @@
 services:
-  mc-authentication:
+  authentication:
     container_name: mc-authentication
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8091:8091"
     depends_on:
       - postgres-db
       - redis
