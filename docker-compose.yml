@@ -18,7 +18,7 @@ services:
       SPRING_DATA_REDIS_PORT: 6379
     networks:
       - infrastructure_social-network
-      - mongo_and_redis
+      - mc-authentication_mongo_and_redis
 
   redis:
     image: redis:7.0.12
@@ -27,7 +27,7 @@ services:
     ports:
       - "6379:6379"
     networks:
-      - mongo_and_redis
+      - mc-authentication_mongo_and_redis
 
   mongodb:
     image: mongo:6.0.8
@@ -39,7 +39,7 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: root
       MONGO_INITDB_DATABASE: appdatabase
     networks:
-      - mongo_and_redis
+      - mc-authentication_mongo_and_redis
 
 networks:
   infrastructure_social-network:
