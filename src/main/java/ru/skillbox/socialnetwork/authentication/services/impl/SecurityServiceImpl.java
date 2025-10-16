@@ -35,24 +35,16 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 public class SecurityServiceImpl implements SecurityService {
-
     private final AuthenticationManager authenticationManager;
-
     private final JwtUtils jwtUtils;
-
     private final RefreshTokenService refreshTokenService;
-
-    private final UserRepository userRepository;
-
     private final PasswordEncoder passwordEncoder;
 
+    private final UserRepository userRepository;
     private final KafkaTemplate<String, NewUserRegisteredEvent> kafkaTemplate;
 
     private final UserMapper userMapper;
-
     private final JavaMailSender mailSender;
-
-    private final UserDetailsService userDetailsService;
 
     @Value("${spring.mail.username}")
     private String senderEmail;
