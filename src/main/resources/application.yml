@@ -11,7 +11,7 @@ app:
     kafkaUserEmailChanged: "user.email.changed"
 
 server:
-  port: 8081
+  port: 8091
 
 spring:
   jpa:
@@ -27,9 +27,9 @@ spring:
     mongodb:
       uri: mongodb://root:root@localhost:27017/appdatabase?authSource=admin
   datasource:
-    url: jdbc:postgresql://postgres:5432/auth_db
+    url: jdbc:postgresql://localhost:5432/postgres
     username: postgres
-    password: postgres
+    password: 3101
     driver-class-name: org.postgresql.Driver
   mail:
     host: smtp.gmail.com
@@ -45,7 +45,7 @@ spring:
   kafka:
     bootstrap-servers: localhost:9092
 
-eureka:
-  client:
-    service-url:
-      defaultZone: http://eureka-server:8761/eureka/
+#eureka:
+#  client:
+#    service-url:
+#      defaultZone: http://eureka-server:8761/eureka/
