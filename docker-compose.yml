@@ -1,20 +1,48 @@
 services:
   mc-authentication:
     container_name: mc-authentication
-    ports:
-      - "8091:8091"
+    depends_on:
+      - postgres-db
+      - redis
+      - mongodb
+      - kafka-broker
     environment:
-      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka-broker:9092
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/auth_db
-      - SPRING_DATASOURCE_USERNAME=postgres
-      - SPRING_DATASOURCE_PASSWORD=postgres
-      - SPRING_JPA_HIBERNATE_DDL_AUTO=create
-      - SPRING_LIQUIBASE_CHANGE_LOG=classpath:db/changelog/changelog-master.yaml
-      - SERVER_PORT=8091
-      - EUREKA_CLIENT_SERVICE_URL_DEFAULT_ZONE=http://ms-eureka:8761/eureka/
+      SERVER_PORT: 8091
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka-broker:9092
+      SPRING_DATA_MONGODB_URI: mongodb://root:root@mongodb:27017/appdatabase?authSource=admin
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/auth_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      EUREKA_CLIENT_SERVICE_URL_DEFAULT_ZONE: http://ms-eureka:8761/eureka/
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
     networks:
       - infrastructure_social-network
+      - mongo_and_redis
+
+  redis:
+    image: redis:7.0.12
+    container_name: redis
+    command: [ "redis-server", "--appendonly", "yes", "--replicaof", "no", "one" ]
+    ports:
+      - "6379:6379"
+    networks:
+      - mongo_and_redis
+
+  mongodb:
+    image: mongo:6.0.8
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root
+      MONGO_INITDB_DATABASE: appdatabase
+    networks:
+      - mongo_and_redis
 
 networks:
   infrastructure_social-network:
     external: true
+  mongo_and_redis:
+    driver: bridge
