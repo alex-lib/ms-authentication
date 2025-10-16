@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.authentication.service.impl;
+package ru.skillbox.socialnetwork.authentication.services.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 import ru.skillbox.socialnetwork.authentication.entities.RefreshToken;
 import ru.skillbox.socialnetwork.authentication.exceptions.RefreshTokenException;
 import ru.skillbox.socialnetwork.authentication.repositories.RefreshTokenRepository;
-import ru.skillbox.socialnetwork.authentication.service.RefreshTokenService;
+import ru.skillbox.socialnetwork.authentication.services.RefreshTokenService;
 
 import java.time.Duration;
 import java.time.Instant;

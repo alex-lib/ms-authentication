@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.authentication.service.impl;
+package ru.skillbox.socialnetwork.authentication.services.impl;
 
 import com.github.cage.Cage;
 import com.github.cage.GCage;
@@ -6,8 +6,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import ru.skillbox.socialnetwork.authentication.entities.Captcha;
 import ru.skillbox.socialnetwork.authentication.repositories.CaptchaRepository;
-import ru.skillbox.socialnetwork.authentication.service.CaptchaService;
-import ru.skillbox.socialnetwork.authentication.web.model.CaptchaDto;
+import ru.skillbox.socialnetwork.authentication.services.CaptchaService;
+import ru.skillbox.socialnetwork.authentication.web.models.CaptchaDto;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;

@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.authentication.web.model;
+package ru.skillbox.socialnetwork.authentication.web.models;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class LoginRequest {
-    private String email;
-    private String password;
+public class Response {
+
+    private String message;
 }

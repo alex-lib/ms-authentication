@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.authentication.service;
+package ru.skillbox.socialnetwork.authentication.services;
 
 import ru.skillbox.socialnetwork.authentication.entities.RefreshToken;
 

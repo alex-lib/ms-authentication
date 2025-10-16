@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.authentication.web.model;
+package ru.skillbox.socialnetwork.authentication.web.models;
 
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;

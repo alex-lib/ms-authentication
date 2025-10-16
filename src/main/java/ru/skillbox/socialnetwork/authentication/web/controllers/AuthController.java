@@ -12,9 +12,9 @@ import ru.skillbox.socialnetwork.authentication.events.ChangedEmailEvent;
 import ru.skillbox.socialnetwork.authentication.events.ChangedPasswordEvent;
 import ru.skillbox.socialnetwork.authentication.exceptions.AlreadyExitsException;
 import ru.skillbox.socialnetwork.authentication.repositories.UserRepository;
-import ru.skillbox.socialnetwork.authentication.service.CaptchaService;
-import ru.skillbox.socialnetwork.authentication.service.SecurityService;
-import ru.skillbox.socialnetwork.authentication.web.model.*;
+import ru.skillbox.socialnetwork.authentication.services.CaptchaService;
+import ru.skillbox.socialnetwork.authentication.services.SecurityService;
+import ru.skillbox.socialnetwork.authentication.web.models.*;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -35,9 +35,9 @@ public class AuthController {
         if (!request.getPassword1().equals(request.getPassword2())) {
             throw new RuntimeException("Passwords do not match");
         }
-        if (!captchaService.validateCaptcha(secret, request.getCaptchaCode())) {
-            throw new RuntimeException("Invalid captcha");
-        }
+//        if (!captchaService.validateCaptcha(secret, request.getCaptchaCode())) {
+//            throw new RuntimeException("Invalid captcha");
+//        }
         securityService.register(request);
         return new Response(String.format("User %s %s registered successfully",
                 request.getFirstName(), request.getLastName()));

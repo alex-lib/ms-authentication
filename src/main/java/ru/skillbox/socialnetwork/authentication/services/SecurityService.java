@@ -1,8 +1,8 @@
-package ru.skillbox.socialnetwork.authentication.service;
+package ru.skillbox.socialnetwork.authentication.services;
 
 import ru.skillbox.socialnetwork.authentication.events.ChangedEmailEvent;
 import ru.skillbox.socialnetwork.authentication.events.ChangedPasswordEvent;
-import ru.skillbox.socialnetwork.authentication.web.model.*;
+import ru.skillbox.socialnetwork.authentication.web.models.*;
 
 public interface SecurityService {
 

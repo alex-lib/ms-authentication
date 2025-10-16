@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.authentication.web.model;
+package ru.skillbox.socialnetwork.authentication.web.models;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

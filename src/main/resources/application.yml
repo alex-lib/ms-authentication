@@ -29,13 +29,13 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/postgres
     username: postgres
-    password: 3101
+    password: postgres
     driver-class-name: org.postgresql.Driver
   mail:
     host: smtp.gmail.com
     port: 587
-    username:
-    password:
+    username: #нужна свободная почта gmail
+    password: #нужна свободная почта gmail
     properties:
       mail:
         smtp:
@@ -48,4 +48,4 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: http://ms-eureka:8761/eureka/
+      defaultZone: http://eureka-server:8761/eureka/

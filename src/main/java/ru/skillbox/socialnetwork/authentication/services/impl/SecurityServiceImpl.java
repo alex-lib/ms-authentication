@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.authentication.service.impl;
+package ru.skillbox.socialnetwork.authentication.services.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,9 +26,9 @@ import ru.skillbox.socialnetwork.authentication.mappers.UserMapper;
 import ru.skillbox.socialnetwork.authentication.security.AppUserDetails;
 import ru.skillbox.socialnetwork.authentication.security.jwt.JwtUtils;
 import ru.skillbox.socialnetwork.authentication.repositories.UserRepository;
-import ru.skillbox.socialnetwork.authentication.service.RefreshTokenService;
-import ru.skillbox.socialnetwork.authentication.service.SecurityService;
-import ru.skillbox.socialnetwork.authentication.web.model.*;
+import ru.skillbox.socialnetwork.authentication.services.RefreshTokenService;
+import ru.skillbox.socialnetwork.authentication.services.SecurityService;
+import ru.skillbox.socialnetwork.authentication.web.models.*;
 
 import java.util.*;
 

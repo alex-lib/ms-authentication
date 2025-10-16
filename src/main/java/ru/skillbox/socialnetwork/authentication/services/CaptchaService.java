@@ -1,6 +1,6 @@
-package ru.skillbox.socialnetwork.authentication.service;
+package ru.skillbox.socialnetwork.authentication.services;
 
-import ru.skillbox.socialnetwork.authentication.web.model.CaptchaDto;
+import ru.skillbox.socialnetwork.authentication.web.models.CaptchaDto;
 
 public interface CaptchaService {
 

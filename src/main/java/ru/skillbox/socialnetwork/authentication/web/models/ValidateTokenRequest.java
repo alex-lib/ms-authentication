@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.authentication.web.model;
+package ru.skillbox.socialnetwork.authentication.web.models;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,9 +9,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class LoginResponse {
-
-    private String accessToken;
-
-    private String refreshToken;
+public class ValidateTokenRequest {
+    private String token;
 }
