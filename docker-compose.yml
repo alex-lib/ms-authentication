@@ -1,6 +1,9 @@
 services:
   authentication:
     container_name: mc-authentication
+    depends_on:
+      - mongodb
+      - redis
     build:
       context: .
       dockerfile: Dockerfile
@@ -17,8 +20,8 @@ services:
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
     networks:
-      - infrastructure_social-network
       - mongo_and_redis
+      - infrastructure_social-network
 
   redis:
     image: redis:7.0.12
