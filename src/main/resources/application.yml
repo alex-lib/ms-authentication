@@ -27,10 +27,12 @@ spring:
     mongodb:
       uri: mongodb://root:root@localhost:27017/appdatabase?authSource=admin
   datasource:
-    url: jdbc:postgresql://localhost:5432/postgres
+    url: jdbc:postgresql://127.0.0.1:54323/social_network?currentSchema=auth_db&reWriteBatchedInserts=true&stringtype=unspecified
     username: postgres
-    password: 3101
+    password: postgres
     driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-init-sql: CREATE SCHEMA IF NOT EXISTS auth_db
   mail:
     host: smtp.gmail.com
     port: 587
@@ -45,7 +47,7 @@ spring:
   kafka:
     bootstrap-servers: localhost:9092
 
-#eureka:
-#  client:
-#    service-url:
-#      defaultZone: http://eureka-server:8761/eureka/
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka/
