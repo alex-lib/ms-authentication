@@ -27,12 +27,12 @@ spring:
     mongodb:
       uri: mongodb://root:root@localhost:27017/appdatabase?authSource=admin
   datasource:
-    url: jdbc:postgresql://127.0.0.1:54323/social_network?currentSchema=auth_db&reWriteBatchedInserts=true&stringtype=unspecified
+    url: jdbc:postgresql://postgres-db:5432/auth_db
     username: postgres
     password: postgres
     driver-class-name: org.postgresql.Driver
     hikari:
-      connection-init-sql: CREATE SCHEMA IF NOT EXISTS auth_db
+      connection-init-sql: CREATE DATABASE auth_db
   mail:
     host: smtp.gmail.com
     port: 587

@@ -1,0 +1,20 @@
+services:
+  mc-authentication:
+    container_name: mc-authentication
+    ports:
+      - "8091:8091"
+    environment:
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka-broker:9092
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/auth_db
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=create
+      - SPRING_LIQUIBASE_CHANGE_LOG=classpath:db/changelog/changelog-master.yaml
+      - SERVER_PORT=8091
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULT_ZONE=http://ms-eureka:8761/eureka/
+    networks:
+      - infrastructure_social-network
+
+networks:
+  infrastructure_social-network:
+    external: true
