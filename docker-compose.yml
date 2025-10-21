@@ -18,7 +18,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: postgres
 #      EUREKA_CLIENT_SERVICE_URL_DEFAULT_ZONE: http://ms-eureka:8761/eureka/
       SPRING_DATA_REDIS_HOST: redis
-      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_PORT: 6381
     networks:
       - mongo_and_redis
       - infrastructure_social-network
@@ -28,7 +28,7 @@ services:
     container_name: redis
     command: [ "redis-server", "--appendonly", "yes" ]
     ports:
-      - "6380:6379"
+      - "6381:6381"
     networks:
       - mongo_and_redis
 
