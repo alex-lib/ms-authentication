@@ -23,7 +23,8 @@ spring:
   data:
     redis:
       host: redis
-      port: 6381
+      port: 6379
+      password: redis
     mongodb:
       uri: mongodb://root:root@mongodb:27017/appdatabase?authSource=admin
   datasource:

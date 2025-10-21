@@ -1,19 +1,19 @@
-version: '3.8'
-services:
-
-  redis:
-    image: redis:7.0.12
-    container_name: redisnew
-    command: ["redis-server", "--appendonly", "yes", "--replicaof", "no", "one"]
-    ports:
-      - "6380:6379"
-
-  mongodb:
-    image: mongo:6.0.8
-    container_name: mongodbnew
-    ports:
-      - "27017:27017"
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: root
-      MONGO_INITDB_DATABASE: appdatabase
+#version: '3.8'
+#services:
+#
+#  redis:
+#    image: redis:7.0.12
+#    container_name: redisnew
+#    command: ["redis-server", "--appendonly", "yes", "--replicaof", "no", "one"]
+#    ports:
+#      - "6380:6379"
+#
+#  mongodb:
+#    image: mongo:6.0.8
+#    container_name: mongodbnew
+#    ports:
+#      - "27017:27017"
+#    environment:
+#      MONGO_INITDB_ROOT_USERNAME: root
+#      MONGO_INITDB_ROOT_PASSWORD: root
+#      MONGO_INITDB_DATABASE: appdatabase
