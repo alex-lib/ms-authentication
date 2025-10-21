@@ -22,7 +22,7 @@ spring:
     change-log: 'classpath:/db/changelog/db.changelog-master.xml'
   data:
     redis:
-      port: 6380
+      port: 6379
       host: redis
     mongodb:
       uri: mongodb://root:root@mongodb:27017/appdatabase?authSource=admin
