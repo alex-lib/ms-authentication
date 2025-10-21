@@ -49,6 +49,9 @@ spring:
     bootstrap-servers: kafka-broker:9092
 
 eureka:
+  instance:
+    appname: mc-authentication
+    prefer-ip-address: true
   client:
     service-url:
       defaultZone: http://ms-eureka:8761/eureka/
