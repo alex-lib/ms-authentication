@@ -4,6 +4,7 @@ services:
     depends_on:
       - mongodb
       - redis
+      - ms-eureka
     build:
       context: .
       dockerfile: Dockerfile
