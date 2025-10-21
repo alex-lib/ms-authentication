@@ -3,7 +3,7 @@ package ru.skillbox.socialnetwork.authentication;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = "ru.skillbox.socialnetwork.authentication")
 public class AuthenticationApplication {
 
 	public static void main(String[] args) {
