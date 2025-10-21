@@ -28,7 +28,7 @@ services:
     container_name: redis
     command: [ "redis-server", "--appendonly", "yes", "--replicaof", "no", "one" ]
     ports:
-      - "6379:6379"
+      - "6380:6380"
     networks:
       - mongo_and_redis
 
