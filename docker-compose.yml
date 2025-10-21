@@ -26,7 +26,7 @@ services:
   redis:
     image: redis:7.0.12
     container_name: redis
-    command: [ "redis-server", "--appendonly", "yes", "--requirepass", "MyRedisPass123" ]
+    command: [ "redis-server", "--appendonly", "yes" ]
     ports:
       - "6380:6379"
     networks:
