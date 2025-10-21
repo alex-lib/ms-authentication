@@ -6,7 +6,7 @@ services:
     container_name: redisnew
     command: ["redis-server", "--appendonly", "yes", "--replicaof", "no", "one"]
     ports:
-      - "6380:6380"
+      - "6380:6379"
 
   mongodb:
     image: mongo:6.0.8
