@@ -13,6 +13,10 @@ app:
 logging:
   level:
     springframework.security: DEBUG
+    ru:
+      skillbox:
+        socialnetwork:
+          authentication: DEBUG
 
 server:
   port: 8081
