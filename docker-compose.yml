@@ -8,15 +8,14 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "8091:8091"
+      - "8091:8081"
     environment:
-      SERVER_PORT: 8091
+      SERVER_PORT: 8081
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka-broker:9092
       SPRING_DATA_MONGODB_URI: mongodb://root:root@mongodb:27017/appdatabase?authSource=admin
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/auth_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
-#      EUREKA_CLIENT_SERVICE_URL_DEFAULT_ZONE: http://ms-eureka:8761/eureka/
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
     networks:

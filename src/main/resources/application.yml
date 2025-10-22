@@ -11,7 +11,7 @@ app:
     kafkaUserEmailChanged: "user.email.changed"
 
 server:
-  port: 8091
+  port: 8081
 
 spring:
   jpa:
@@ -48,10 +48,27 @@ spring:
   kafka:
     bootstrap-servers: kafka-broker:9092
 
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  health:
+    redis:
+      enabled: true
+    db:
+      enabled: true
+    mongo:
+      enabled: true
+
 eureka:
   instance:
     appname: mc-authentication
     prefer-ip-address: true
+    instance-id: mc-authentication:${random.value}
   client:
     service-url:
       defaultZone: http://ms-eureka:8761/eureka/

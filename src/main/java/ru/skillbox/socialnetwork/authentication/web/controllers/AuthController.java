@@ -65,7 +65,6 @@ public class AuthController {
         return new Response("Logged out successfully, user: " + userDetails.getUsername());
     }
 
-    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
     @ResponseStatus(HttpStatus.OK)
     @PostMapping("/login")
     public LoginResponse authUser(@RequestBody LoginRequest loginRequest) {
