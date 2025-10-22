@@ -35,9 +35,9 @@ public class AuthController {
         if (!request.getPassword1().equals(request.getPassword2())) {
             throw new RuntimeException("Passwords do not match");
         }
-        if (!captchaService.validateCaptcha(secret, request.getCaptchaCode())) {
-            throw new RuntimeException("Invalid captcha");
-        }
+//        if (!captchaService.validateCaptcha(secret, request.getCaptchaCode())) {
+//            throw new RuntimeException("Invalid captcha");
+//        }
         securityService.register(request);
         return new Response(String.format("User %s %s registered successfully",
                 request.getFirstName(), request.getLastName()));
@@ -89,6 +89,7 @@ public class AuthController {
         return securityService.validateToken(token);
     }
 
+    @ResponseStatus(HttpStatus.OK)
     @GetMapping("/captcha")
     public CaptchaDto getCaptcha(HttpServletResponse response) {
         CaptchaDto captchaDto = captchaService.generateCaptcha();

@@ -10,6 +10,10 @@ app:
     kafkaUserPasswordChanged: "user.password.changed"
     kafkaUserEmailChanged: "user.email.changed"
 
+logging:
+  level:
+    springframework.security: DEBUG
+
 server:
   port: 8081
 

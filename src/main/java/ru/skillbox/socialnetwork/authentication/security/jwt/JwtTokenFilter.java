@@ -32,6 +32,13 @@ public class JwtTokenFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+
+        String path = request.getServletPath();
+        if (isPublicEndpoint(path)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         try {
             String jwtToken = getToken(request);
             if (jwtToken != null && jwtUtils.validate(jwtToken)) {
@@ -61,5 +68,14 @@ public class JwtTokenFilter extends OncePerRequestFilter {
     private UserDetails loadUserById(UUID userId) throws UsernameNotFoundException {
         User user = userRepository.findById(userId).orElseThrow(() -> new UsernameNotFoundException("User not found with id: " + userId));
         return new AppUserDetails(user);
+    }
+
+    private boolean isPublicEndpoint(String path) {
+        return path.startsWith("/api/v1/auth/register") ||
+                path.startsWith("/api/v1/auth/login") ||
+                path.startsWith("/api/v1/auth/captcha") ||
+                path.startsWith("/api/v1/auth/validate") ||
+                path.startsWith("/api/v1/auth/change-password-link") ||
+                path.startsWith("/api/v1/auth/change-email-link");
     }
 }

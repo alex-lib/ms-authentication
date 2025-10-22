@@ -51,13 +51,13 @@ public class SecurityConfiguration {
         http.authorizeHttpRequests((auth) -> auth
                 .requestMatchers("/api/v1/auth/register").permitAll()
                 .requestMatchers("/api/v1/auth/login").permitAll()
-                .requestMatchers("/api/v1/auth/refresh").hasAnyRole("USER", "ADMIN")
-                .requestMatchers("/api/v1/auth/password/recovery/**").hasAnyRole("USER", "ADMIN")
-                .requestMatchers("/api/v1/auth/logout").hasAnyRole("USER", "ADMIN")
                 .requestMatchers("/api/v1/auth/change-password-link").permitAll()
                 .requestMatchers("/api/v1/auth/change-email-link").permitAll()
                 .requestMatchers("/api/v1/auth/validate").permitAll()
                 .requestMatchers("/api/v1/auth/captcha").permitAll()
+                .requestMatchers("/api/v1/auth/refresh").hasAnyRole("USER", "ADMIN")
+                .requestMatchers("/api/v1/auth/password/recovery/**").hasAnyRole("USER", "ADMIN")
+                .requestMatchers("/api/v1/auth/logout").hasAnyRole("USER", "ADMIN")
                 .anyRequest().authenticated())
                 .exceptionHandling(configurer -> configurer.authenticationEntryPoint(jwtAuthenticationEntryPoint))
                 .csrf(AbstractHttpConfigurer::disable)
@@ -65,6 +65,7 @@ public class SecurityConfiguration {
                 .sessionManagement(httpSecuritySessionManagementConfigurer ->
                         httpSecuritySessionManagementConfigurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
+                .authenticationManager(authenticationManager)
                 .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
