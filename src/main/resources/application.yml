@@ -68,7 +68,6 @@ management:
 
 eureka:
   instance:
-    appname: mc-authentication
     prefer-ip-address: true
     instance-id: mc-authentication:${random.value}
   client:
