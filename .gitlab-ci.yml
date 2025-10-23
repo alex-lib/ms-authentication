@@ -51,7 +51,7 @@ deploy_to_server:
 
     - echo "Перезапускаем контейнер из нового образа..."
     - echo "DOCKER_IMAGE=$APP_NAME:$IMAGE_TAG" > .env
-    - docker compose -f docker-compose.yml up -d
+    - docker compose up -d
 
     - echo "Деплой успешно завершён!"
   rules:
