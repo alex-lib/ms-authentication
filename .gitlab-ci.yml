@@ -12,6 +12,8 @@ before_script:
 
 build_image:
   stage: build
+  tags:
+    - shell
   script:
     - echo "=== Сборка Maven-проекта ==="
     - mvn clean package -DskipTests
@@ -28,6 +30,8 @@ build_image:
 
 deploy_to_server:
   stage: deploy
+  tags:
+    - shell
   timeout: 30 minutes
   script:
     - echo "=== Начинаем деплой приложения ==="
