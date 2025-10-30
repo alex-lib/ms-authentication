@@ -12,7 +12,7 @@ app:
 
 logging:
   level:
-    springframework.security: DEBUG
+    org.springframework.security: DEBUG
     ru:
       skillbox:
         socialnetwork:
