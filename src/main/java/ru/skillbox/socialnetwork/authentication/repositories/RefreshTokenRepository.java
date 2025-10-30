@@ -9,8 +9,9 @@ import java.util.UUID;
 
 @Repository
 public interface RefreshTokenRepository extends CrudRepository<RefreshToken, Long> {
-
     Optional<RefreshToken> findByToken(String token);
+
+    Optional<RefreshToken> findByUserId(UUID userId);
 
     void deleteByUserId(UUID userId);
 }

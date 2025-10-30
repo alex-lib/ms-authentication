@@ -16,7 +16,6 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class RefreshTokenServiceImpl implements RefreshTokenService {
-
     @Value("${app.jwt.refreshTokenExpiration}")
     private Duration refreshTokenExpiration;
 
@@ -27,13 +26,15 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     }
 
     public RefreshToken createRefreshToken(UUID userId) {
-        var refreshToken = RefreshToken.builder()
-                .userId(userId)
-                .expiryDate(Instant.now().plusMillis(refreshTokenExpiration.toMillis()))
-                .token(UUID.randomUUID().toString())
-                .build();
-        refreshToken = refreshTokenRepository.save(refreshToken);
-        return refreshToken;
+        var existingToken = refreshTokenRepository.findByUserId(userId);
+        if (existingToken.isPresent() && existingToken.get().getExpiryDate().isAfter(Instant.now())) {
+            return existingToken.get();
+        }
+        var refreshToken = existingToken.orElse(new RefreshToken());
+        refreshToken.setUserId(userId);
+        refreshToken.setToken(UUID.randomUUID().toString());
+        refreshToken.setExpiryDate(Instant.now().plusMillis(refreshTokenExpiration.toMillis()));
+        return refreshTokenRepository.save(refreshToken);
     }
 
     public RefreshToken checkRefreshToken(RefreshToken token) {
