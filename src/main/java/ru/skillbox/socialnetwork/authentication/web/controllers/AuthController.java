@@ -5,14 +5,13 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import ru.skillbox.socialnetwork.authentication.events.ChangedEmailEvent;
 import ru.skillbox.socialnetwork.authentication.events.ChangedPasswordEvent;
 import ru.skillbox.socialnetwork.authentication.exceptions.AlreadyExitsException;
 import ru.skillbox.socialnetwork.authentication.repositories.UserRepository;
 import ru.skillbox.socialnetwork.authentication.services.CaptchaService;
+import ru.skillbox.socialnetwork.authentication.services.RefreshTokenService;
 import ru.skillbox.socialnetwork.authentication.services.SecurityService;
 import ru.skillbox.socialnetwork.authentication.web.models.*;
 
@@ -24,6 +23,7 @@ public class AuthController {
 
     private final SecurityService securityService;
     private final CaptchaService captchaService;
+    private final RefreshTokenService refreshTokenService;
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/register")
@@ -57,12 +57,15 @@ public class AuthController {
         return securityService.recoveryPassword(request);
     }
 
-    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
-    @ResponseStatus(HttpStatus.OK)
     @PostMapping("/logout")
-    public Response logoutUser(@AuthenticationPrincipal UserDetails userDetails) {
-        securityService.logout();
-        return new Response("Logged out successfully, user: " + userDetails.getUsername());
+    @ResponseStatus(HttpStatus.OK)
+    public Response logoutUser(@RequestParam String refreshToken) {
+        if (refreshToken == null || refreshToken.isBlank()) {
+            return new Response("Missing refresh token");
+        }
+        refreshTokenService.findByRefreshToken(refreshToken)
+                .ifPresent(token -> refreshTokenService.deleteByUserId(token.getUserId()));
+        return new Response("Logged out successfully");
     }
 
     @ResponseStatus(HttpStatus.OK)

@@ -1,6 +1,7 @@
 package ru.skillbox.socialnetwork.authentication.services.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ru.skillbox.socialnetwork.authentication.entities.RefreshToken;
@@ -15,6 +16,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class RefreshTokenServiceImpl implements RefreshTokenService {
     @Value("${app.jwt.refreshTokenExpiration}")
     private Duration refreshTokenExpiration;
@@ -26,11 +28,23 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     }
 
     public RefreshToken createRefreshToken(UUID userId) {
-        var existingToken = refreshTokenRepository.findByUserId(userId);
-        if (existingToken.isPresent() && existingToken.get().getExpiryDate().isAfter(Instant.now())) {
-            return existingToken.get();
+        var existingTokenOpt = refreshTokenRepository.findByUserId(userId);
+
+        if (existingTokenOpt.isPresent()) {
+            var existingToken = existingTokenOpt.get();
+
+            if (existingToken.getExpiryDate().isAfter(Instant.now())) {
+                Duration timeLeft = Duration.between(Instant.now(), existingToken.getExpiryDate());
+                if (timeLeft.toDays() > 3) {
+                    return existingToken;
+                } else {
+                    log.info("Refresh token for user {} expires soon, regenerating...", userId);
+                }
+            } else {
+                log.info("Refresh token for user {} expired, regenerating...", userId);
+            }
         }
-        var refreshToken = existingToken.orElse(new RefreshToken());
+        RefreshToken refreshToken = new RefreshToken();
         refreshToken.setUserId(userId);
         refreshToken.setToken(UUID.randomUUID().toString());
         refreshToken.setExpiryDate(Instant.now().plusMillis(refreshTokenExpiration.toMillis()));

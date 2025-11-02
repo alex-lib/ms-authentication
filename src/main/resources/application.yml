@@ -1,8 +1,8 @@
 app:
   jwt:
     secret: "b1a2c3d4e5f6g7h8i9j0k1l2m3n4o5p6"
-    tokenExpiration: 6000s
-    refreshTokenExpiration: 70m
+    tokenExpiration: 600s
+    refreshTokenExpiration: 10080m
   kafka:
     kafkaUserTopic: "user-topic"
     kafkaGroupId: "kafka-group-id"

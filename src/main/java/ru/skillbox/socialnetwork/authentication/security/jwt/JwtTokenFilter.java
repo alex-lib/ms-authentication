@@ -1,5 +1,6 @@
 package ru.skillbox.socialnetwork.authentication.security.jwt;
 
+import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,8 +32,8 @@ public class JwtTokenFilter extends OncePerRequestFilter {
     private final UserRepository userRepository;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
         String path = request.getServletPath();
         if (isPublicEndpoint(path)) {
             filterChain.doFilter(request, response);
@@ -41,18 +42,25 @@ public class JwtTokenFilter extends OncePerRequestFilter {
 
         try {
             String jwtToken = getToken(request);
-            if (jwtToken != null && jwtUtils.validate(jwtToken)) {
-                String userId = jwtUtils.getUserId(jwtToken);
-                UserDetails userDetails = loadUserById(java.util.UUID.fromString(userId));
+            if (jwtToken != null) {
+                if (jwtUtils.validate(jwtToken)) {
+                    String userId = jwtUtils.getUserId(jwtToken);
+                    UserDetails userDetails = loadUserById(UUID.fromString(userId));
 
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-
-                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+                    UsernamePasswordAuthenticationToken authentication =
+                            new UsernamePasswordAuthenticationToken(
+                                    userDetails,
+                                    null,
+                                    userDetails.getAuthorities()
+                            );
+                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                }
             }
+        } catch (ExpiredJwtException e) {
+            log.warn("JWT expired for request [{}]: {}", request.getRequestURI(), e.getMessage());
         } catch (Exception e) {
-            log.error("Cannot set user authentication: {}", e.getMessage());
+            log.error("Cannot set user authentication for {}: {}", request.getRequestURI(), e.getMessage());
         }
         filterChain.doFilter(request, response);
     }
@@ -76,6 +84,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
                 path.startsWith("/api/v1/auth/captcha") ||
                 path.startsWith("/api/v1/auth/validate") ||
                 path.startsWith("/api/v1/auth/change-password-link") ||
-                path.startsWith("/api/v1/auth/change-email-link");
+                path.startsWith("/api/v1/auth/change-email-link") ||
+                path.startsWith("/api/v1/auth/logout");
     }
 }
