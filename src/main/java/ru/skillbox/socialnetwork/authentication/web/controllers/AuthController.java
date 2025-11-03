@@ -50,7 +50,6 @@ public class AuthController {
         return securityService.refreshToken(request);
     }
 
-    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
     @ResponseStatus(HttpStatus.OK)
     @PostMapping("/password/recovery/")
     public Response recoveryPassword(@RequestBody RecoveryPassportRequest request) {

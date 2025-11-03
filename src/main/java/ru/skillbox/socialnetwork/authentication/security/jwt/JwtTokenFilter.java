@@ -85,6 +85,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
                 path.startsWith("/api/v1/auth/validate") ||
                 path.startsWith("/api/v1/auth/change-password-link") ||
                 path.startsWith("/api/v1/auth/change-email-link") ||
-                path.startsWith("/api/v1/auth/logout");
+                path.startsWith("/api/v1/auth/logout") ||
+                path.startsWith("/api/v1/auth/password/recovery/");
     }
 }

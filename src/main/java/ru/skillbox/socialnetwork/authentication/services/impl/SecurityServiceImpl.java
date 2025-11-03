@@ -13,6 +13,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.skillbox.socialnetwork.authentication.entities.PasswordResetToken;
 import ru.skillbox.socialnetwork.authentication.entities.RefreshToken;
 import ru.skillbox.socialnetwork.authentication.entities.user.Role;
 import ru.skillbox.socialnetwork.authentication.entities.user.RoleType;
@@ -26,6 +27,7 @@ import ru.skillbox.socialnetwork.authentication.mappers.UserMapper;
 import ru.skillbox.socialnetwork.authentication.security.AppUserDetails;
 import ru.skillbox.socialnetwork.authentication.security.jwt.JwtUtils;
 import ru.skillbox.socialnetwork.authentication.repositories.UserRepository;
+import ru.skillbox.socialnetwork.authentication.services.PasswordResetTokenService;
 import ru.skillbox.socialnetwork.authentication.services.RefreshTokenService;
 import ru.skillbox.socialnetwork.authentication.services.SecurityService;
 import ru.skillbox.socialnetwork.authentication.web.models.*;
@@ -37,8 +39,10 @@ import java.util.*;
 public class SecurityServiceImpl implements SecurityService {
     private final AuthenticationManager authenticationManager;
     private final JwtUtils jwtUtils;
-    private final RefreshTokenService refreshTokenService;
     private final PasswordEncoder passwordEncoder;
+
+    private final RefreshTokenService refreshTokenService;
+    private final PasswordResetTokenService passwordResetTokenService;
 
     private final UserRepository userRepository;
     private final KafkaTemplate<String, NewUserRegisteredEvent> kafkaTemplate;
@@ -132,22 +136,20 @@ public class SecurityServiceImpl implements SecurityService {
     public Response recoveryPassword(RecoveryPassportRequest request) {
         String email = request.getEmail();
         User user = userRepository.findByEmail(email).orElseThrow(() -> new EntityNotFoundException("User with such email not found"));
-
+        PasswordResetToken resetToken = passwordResetTokenService.createToken(user.getId());
+        String resetUrl = String.format("https://185.129.146.54:8765/api/v1/auth/password/reset?token=%s", resetToken.getToken());
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(senderEmail);
         message.setTo(email);
         message.setSubject("Смена пароля");
 
         String text = String.format(
-                "Привет, %s\n\n %s" +
-                        "Вы запросили восстановление пароля.\n" +
-                        "Вот ваш пароль: %s\n\n",
-                user.getFirstName(), user.getLastName(), user.getPassword()
-        );
-
+                "Привет, %s %s!\n\nВы запросили восстановление пароля.\n" +
+                        "Кликните по ссылке для замены пароля:\n%s\n\n" +
+                        "Если вы не запрашивали восстановление — проигнорируйте письмо.",
+                user.getFirstName(), user.getLastName(), resetUrl);
         message.setText(text);
         mailSender.send(message);
-
         return new Response("Email with password has been sent to your email. Please check your inbox.");
     }
 }
