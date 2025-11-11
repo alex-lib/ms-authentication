@@ -1,4 +1,4 @@
-FROM openjdk:21-oracle
+FROM eclipse-temurin:21-jdk
 
 WORKDIR /mc-authentication
 
