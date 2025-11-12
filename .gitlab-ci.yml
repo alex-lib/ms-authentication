@@ -8,14 +8,12 @@ variables:
   CONTAINER_NAME: mc-authentication
   SERVER_DIR: /home/mvsbx/mc-authentication
 
-before_script:
-  - export IMAGE_TAG="$(date +%Y%m%d-%H%M%S)"
-
 build_image:
   stage: build
   tags:
     - shell
   script:
+    - export IMAGE_TAG="$(date +%Y%m%d-%H%M%S)"
     - echo "=== Сборка проекта ==="
     - mvn clean package -DskipTests
     - docker build -t $DOCKER_USER/$APP_NAME:$IMAGE_TAG -t $DOCKER_USER/$APP_NAME:latest .
@@ -36,8 +34,10 @@ deploy_to_server:
     - shell
   timeout: 30 minutes
   script:
-    - export IMAGE_TAG=$(cat image_tag.txt)
     - cd $SERVER_DIR
+    - git reset --hard
+    - git pull origin master
+    - export IMAGE_TAG=$(cat image_tag.txt)
     - |
       echo "Удаляем старые бэкапы..."
       docker images --filter "reference=$DOCKER_USER/$APP_NAME:backup-*" -q | while read -r id; do
