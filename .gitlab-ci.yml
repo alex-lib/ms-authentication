@@ -8,12 +8,10 @@ variables:
   CONTAINER_NAME: mc-authentication
   SERVER_DIR: /home/mvsbx/mc-authentication
 
-before_script:
-  - export IMAGE_TAG="$(date +%Y%m%d-%H%M%S)"
-
 build_image:
   stage: build
   script:
+    - export IMAGE_TAG="$(date +%Y%m%d-%H%M%S)"
     - echo "=== Сборка проекта ==="
     - mvn clean package -DskipTests
     - echo "=== Сборка Docker-образа с тегами: $IMAGE_TAG и latest ==="
