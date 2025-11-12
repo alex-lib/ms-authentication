@@ -35,9 +35,6 @@ deploy_to_server:
   timeout: 30 minutes
   script:
     - cd $SERVER_DIR
-    - git config --global --add safe.directory $SERVER_DIR
-    - git reset --hard
-    - git pull origin master
     - export IMAGE_TAG=$(cat image_tag.txt)
     - |
       echo "Удаляем старые бэкапы..."
