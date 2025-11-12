@@ -56,16 +56,30 @@ public class AuthController {
         return securityService.recoveryPassword(request);
     }
 
+
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.OK)
-    public Response logoutUser(@RequestParam String refreshToken) {
+    public Response logoutUser(@RequestBody LogoutRequest request) {
+        String refreshToken = request.getRefreshToken();
         if (refreshToken == null || refreshToken.isBlank()) {
             return new Response("Missing refresh token");
         }
+
         refreshTokenService.findByRefreshToken(refreshToken)
                 .ifPresent(token -> refreshTokenService.deleteByUserId(token.getUserId()));
+
         return new Response("Logged out successfully");
     }
+//    @PostMapping("/logout")
+//    @ResponseStatus(HttpStatus.OK)
+//    public Response logoutUser(@RequestParam String refreshToken) {
+//        if (refreshToken == null || refreshToken.isBlank()) {
+//            return new Response("Missing refresh token");
+//        }
+//        refreshTokenService.findByRefreshToken(refreshToken)
+//                .ifPresent(token -> refreshTokenService.deleteByUserId(token.getUserId()));
+//        return new Response("Logged out successfully");
+//    }
 
     @ResponseStatus(HttpStatus.OK)
     @PostMapping("/login")

@@ -8,6 +8,5 @@ import lombok.*;
 @Builder
 @Getter
 public class RecoveryPassportRequest {
-
     private String email;
 }
