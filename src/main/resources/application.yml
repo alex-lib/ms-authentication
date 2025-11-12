@@ -79,7 +79,6 @@ management:
 eureka:
   instance:
     prefer-ip-address: true
-    instance-id: ${random.value}:mc-authentication
   client:
     service-url:
       defaultZone: http://ms-eureka:8761/eureka/
