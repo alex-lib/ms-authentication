@@ -79,4 +79,10 @@ management:
 eureka:
   client:
     service-url:
-      defaultZone: http://ms-eureka:8761/eureka/
+      defaultZone: http://eureka-server:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30

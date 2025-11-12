@@ -9,6 +9,9 @@ services:
       - "8091:8081"
     environment:
       EUREKA_CLIENT_SERVICE_URL_DEFAULT_ZONE: http://ms-eureka:8761/eureka/
+      SPRING_APPLICATION_NAME: mc-authentication
+      EUREKA_INSTANCE_INSTANCE_ID: mc-authentication:8081
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: true
       SERVER_PORT: 8081
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka-broker:9092
       SPRING_DATA_MONGODB_URI: mongodb://root:root@mongodb:27017/appdatabase?authSource=admin
