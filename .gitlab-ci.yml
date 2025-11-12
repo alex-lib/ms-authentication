@@ -62,7 +62,7 @@ deploy_to_server:
     - echo "DOCKER_IMAGE=$DOCKER_USER/$APP_NAME:latest" > .env
 
     - echo "Запускаем новый контейнер..."
-    - docker compose -f docker-compose-prod.yml up -d
+    - docker compose -f docker-compose.yml up -d
 
     - docker image prune -f
   rules:
