@@ -40,9 +40,7 @@ deploy_to_server:
     - cd $SERVER_DIR
 
     - echo "Удаляем старые backup-образы..."
-    - docker images --filter "reference=$DOCKER_USER/$APP_NAME:backup-*" -q | while read -r id; do
-      docker rmi $id 2>/dev/null || true
-      done
+    - docker images --filter "reference=$DOCKER_USER/$APP_NAME:backup-*" -q | while read -r id; do docker rmi $id 2>/dev/null || true; done
 
     - if docker ps -q --filter "name=$CONTAINER_NAME" | grep -q .; then echo "Создаём бэкап контейнера..."; docker commit $CONTAINER_NAME $DOCKER_USER/$APP_NAME:backup-$(date +%F); else echo "Контейнер не запущен — бэкап не требуется"; fi
 
