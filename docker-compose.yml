@@ -4,9 +4,7 @@ services:
     depends_on:
       - mongodb
       - redis
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: mc-authentication
     ports:
       - "8091:8081"
     environment:
