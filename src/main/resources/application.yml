@@ -79,7 +79,7 @@ management:
 eureka:
   client:
     service-url:
-      defaultZone: http://eureka-server:8761/eureka/
+      defaultZone: http://ms-eureka:8761/eureka/
     register-with-eureka: true
     fetch-registry: true
   instance:
