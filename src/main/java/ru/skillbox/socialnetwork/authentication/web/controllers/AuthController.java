@@ -11,7 +11,6 @@ import ru.skillbox.socialnetwork.authentication.events.ChangedPasswordEvent;
 import ru.skillbox.socialnetwork.authentication.exceptions.AlreadyExitsException;
 import ru.skillbox.socialnetwork.authentication.repositories.UserRepository;
 import ru.skillbox.socialnetwork.authentication.services.CaptchaService;
-import ru.skillbox.socialnetwork.authentication.services.RefreshTokenService;
 import ru.skillbox.socialnetwork.authentication.services.SecurityService;
 import ru.skillbox.socialnetwork.authentication.web.models.*;
 
@@ -23,7 +22,6 @@ public class AuthController {
 
     private final SecurityService securityService;
     private final CaptchaService captchaService;
-    private final RefreshTokenService refreshTokenService;
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/register")
@@ -56,30 +54,12 @@ public class AuthController {
         return securityService.recoveryPassword(request);
     }
 
-
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.OK)
-    public Response logoutUser(@RequestBody LogoutRequest request) {
-        String refreshToken = request.getRefreshToken();
-        if (refreshToken == null || refreshToken.isBlank()) {
-            return new Response("Missing refresh token");
-        }
-
-        refreshTokenService.findByRefreshToken(refreshToken)
-                .ifPresent(token -> refreshTokenService.deleteByUserId(token.getUserId()));
-
+    public Response logoutUser() {
+        securityService.logout();
         return new Response("Logged out successfully");
     }
-//    @PostMapping("/logout")
-//    @ResponseStatus(HttpStatus.OK)
-//    public Response logoutUser(@RequestParam String refreshToken) {
-//        if (refreshToken == null || refreshToken.isBlank()) {
-//            return new Response("Missing refresh token");
-//        }
-//        refreshTokenService.findByRefreshToken(refreshToken)
-//                .ifPresent(token -> refreshTokenService.deleteByUserId(token.getUserId()));
-//        return new Response("Logged out successfully");
-//    }
 
     @ResponseStatus(HttpStatus.OK)
     @PostMapping("/login")
