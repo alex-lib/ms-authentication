@@ -49,7 +49,7 @@ public class AuthController {
     }
 
     @ResponseStatus(HttpStatus.OK)
-    @PostMapping("/password/recovery/")
+    @PostMapping("/password/recovery")
     public Response recoveryPassword(@RequestBody RecoveryPassportRequest request) {
         return securityService.recoveryPassword(request);
     }
