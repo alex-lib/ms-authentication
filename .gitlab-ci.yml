@@ -6,7 +6,7 @@ variables:
   DOCKER_USER: docode97
   APP_NAME: mc-authentication
   CONTAINER_NAME: mc-authentication
-  SERVER_DIR: /home/mvsbx/mc-authentication
+  SERVER_DIR: /srv/microservices/mc-authentication
 
 build_image:
   stage: build
@@ -52,7 +52,7 @@ deploy_to_server:
 
     - docker stop $CONTAINER_NAME || true
     - docker rm $CONTAINER_NAME || true
-    - echo "DOCKER_IMAGE=$DOCKER_USER/$APP_NAME:$IMAGE_TAG" > .env
+    - sed -i "s|DOCKER_IMAGE=.*|DOCKER_IMAGE=$DOCKER_USER/$APP_NAME:$IMAGE_TAG|g" .env
     - docker compose -f docker-compose.yml up -d
     - docker image prune -f
   rules:
