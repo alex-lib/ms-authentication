@@ -89,8 +89,10 @@ public class SecurityServiceImpl implements SecurityService {
 
     @Override
     public void logout() {
-        var currentPrincipal = SecurityContextHolder.getContext().getAuthentication();
-        if (currentPrincipal instanceof AppUserDetails userDetails) {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) return;
+        Object principal = authentication.getPrincipal();
+        if (principal instanceof AppUserDetails userDetails) {
             UUID userId = userDetails.getId();
             refreshTokenService.deleteByUserId(userId);
         }
