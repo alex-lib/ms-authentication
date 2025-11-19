@@ -8,7 +8,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import ru.skillbox.socialnetwork.authentication.events.ChangedEmailEvent;
 import ru.skillbox.socialnetwork.authentication.events.ChangedPasswordEvent;
-import ru.skillbox.socialnetwork.authentication.exceptions.AlreadyExitsException;
 import ru.skillbox.socialnetwork.authentication.repositories.UserRepository;
 import ru.skillbox.socialnetwork.authentication.services.CaptchaService;
 import ru.skillbox.socialnetwork.authentication.services.SecurityService;

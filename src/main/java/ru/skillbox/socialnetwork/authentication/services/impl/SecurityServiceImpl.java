@@ -137,7 +137,8 @@ public class SecurityServiceImpl implements SecurityService {
     @Override
     public Response recoveryPassword(RecoveryPassportRequest request) {
         String email = request.getEmail();
-        User user = userRepository.findByEmail(email).orElseThrow(() -> new EntityNotFoundException("User with such email not found"));
+        User user = userRepository.findByEmail(email).orElse(null);
+        if (user == null) return new Response("User with such email not found, do registration");
         PasswordResetToken resetToken = passwordResetTokenService.createToken(user.getId());
         String resetUrl = String.format("https://185.129.146.54:8765/api/v1/auth/password/reset?token=%s", resetToken.getToken());
         SimpleMailMessage message = new SimpleMailMessage();
