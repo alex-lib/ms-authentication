@@ -28,13 +28,13 @@ public class AuthController {
     public Response registerUser(@RequestBody CreateUserRequest request,
                                       @CookieValue(value = "CAPTCHA_SECRET", required = false) String secret) {
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new AlreadyExitsException("Email already exists");
+            return new Response("Email already exists");
         }
         if (!request.getPassword1().equals(request.getPassword2())) {
-            throw new RuntimeException("Passwords do not match");
+            return new Response("Passwords do not match");
         }
         if (!captchaService.validateCaptcha(secret, request.getCaptchaCode())) {
-            throw new RuntimeException("Invalid captcha");
+            return new Response("Invalid captcha");
         }
         securityService.register(request);
         return new Response(String.format("User %s %s registered successfully",
