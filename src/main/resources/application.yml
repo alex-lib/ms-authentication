@@ -25,7 +25,7 @@ server:
 
 spring:
   application:
-    name: mc-authentication
+    name: ms-authentication
   jpa:
     hibernate:
       ddl-auto: validate
@@ -49,8 +49,8 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    username: sportsmanov123@gmail.com
-    password: Sportismylife1
+    username:
+    password:
     properties:
       mail:
         smtp:

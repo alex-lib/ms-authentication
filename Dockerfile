@@ -1,6 +1,6 @@
 FROM eclipse-temurin:21-jdk
 
-WORKDIR /mc-authentication
+WORKDIR /ms-authentication
 
 COPY target/authentication-0.0.1-SNAPSHOT.jar authentication.jar
 

@@ -1,10 +1,10 @@
 services:
   authentication:
-    container_name: mc-authentication
+    container_name: ms-authentication
     depends_on:
       - mongodb
       - redis
-    image: docode97/mc-authentication:latest
+    image: ms-authentication:latest
     ports:
       - "8091:8081"
     environment:

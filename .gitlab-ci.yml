@@ -3,10 +3,10 @@ stages:
   - deploy
 
 variables:
-  DOCKER_USER: docode97
-  APP_NAME: mc-authentication
-  CONTAINER_NAME: mc-authentication
-  SERVER_DIR: /srv/microservices/mc-authentication
+  DOCKER_USER:
+  APP_NAME: ms-authentication
+  CONTAINER_NAME: ms-authentication
+  SERVER_DIR: /srv/microservices/ms-authentication
 
 build_image:
   stage: build
