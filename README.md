@@ -1,92 +1,293 @@
-# mc-authentication
+# ms-authentication
 
+Микросервис аутентификации и авторизации для социальной сети. Отвечает за регистрацию
+пользователей, вход по email/паролю, выдачу и обновление JWT-токенов, восстановление пароля
+и генерацию капчи. Остальные сервисы системы узнают о новых пользователях и проверяют токены
+через этот сервис.
 
+- **Стек:** Java 21, Spring Boot 3.5.6, Spring Cloud 2025.0.0 (Eureka client), Maven
+- **Хранилища:** PostgreSQL (пользователи, роли, токены сброса пароля), Redis (refresh-токены), MongoDB (капча)
+- **Интеграции:** Apache Kafka (события о пользователях), SMTP (письма восстановления пароля)
+- **Порт:** `8081` внутри контейнера, `8091` на хосте (см. `docker-compose.yml`)
 
-## Getting started
+---
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Возможности
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+| Возможность | Реализация |
+|---|---|
+| Регистрация с проверкой капчи | `AuthController#registerUser`, `CaptchaServiceImpl` |
+| Вход по email и паролю | `SecurityServiceImpl#authenticateUser`, BCrypt |
+| Access-токен (JWT, HS256) | `JwtUtils`, TTL 10 минут |
+| Refresh-токен | `RefreshTokenServiceImpl`, хранится в Redis |
+| Проверка токена для других сервисов | `GET /api/v1/auth/validate` |
+| Восстановление пароля по email-ссылке | `PasswordResetController` + Thymeleaf-страницы |
+| Смена email / пароля по событию | `AuthController#changeEmail`, `#changePassword` |
+| Публикация события о регистрации в Kafka | `SecurityServiceImpl#register` → топик `user-topic` |
+| Регистрация в Service Discovery | `@EnableDiscoveryClient`, Eureka |
+| Health-check и метрики | Spring Actuator (`/actuator/health`, `/actuator/info`) |
+| OpenAPI-документация | springdoc (`/swagger-ui.html`, `/v3/api-docs`) |
 
-## Add your files
+---
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+## Архитектура
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.skillbox.ru/javapro_team58/mc-authentication.git
-git branch -M master
-git push -uf origin master
+                 ┌──────────────┐
+                 │   Eureka     │  регистрация сервиса
+                 └──────┬───────┘
+                        │
+  HTTP  ┌───────────────▼────────────────┐   Kafka: user-topic
+ ──────►│      ms-authentication         ├──────────────────────►  прочие сервисы
+        │                                │◄──────────────────────
+        │  AuthController                │   Kafka: user.email.changed
+        │  PasswordResetController       │          user.password.changed
+        └───┬──────────┬──────────┬──────┘
+            │          │          │
+     ┌──────▼───┐ ┌────▼────┐ ┌───▼──────┐   ┌──────────┐
+     │PostgreSQL│ │  Redis  │ │ MongoDB  │   │   SMTP   │
+     │ users    │ │ refresh │ │ captchas │   │  письма  │
+     │ roles    │ │ tokens  │ │          │   │          │
+     │ reset    │ │         │ │          │   └──────────┘
+     │ tokens   │ └─────────┘ └──────────┘
+     └──────────┘
 ```
 
-## Integrate with your tools
+### Структура пакетов
 
-- [ ] [Set up project integrations](https://gitlab.skillbox.ru/javapro_team58/mc-authentication/-/settings/integrations)
+```
+ru.project.socialnetwork.authentication
+├── configurations/   Security, JWT-фильтр, Kafka, Redis, Swagger
+├── entities/         User, Role (JPA) · RefreshToken (Redis) · Captcha (Mongo) · PasswordResetToken (JPA)
+├── events/           Kafka-события + обработчик истечения ключей Redis
+├── exceptions/       доменные исключения
+├── listeners/        KafkaEventListener — консьюмеры событий смены email/пароля
+├── mappers/          MapStruct: User → NewUserRegisteredEvent
+├── repositories/     Spring Data JPA / Redis / MongoDB
+├── security/         AppUserDetails, UserDetailsService, JwtUtils, JwtTokenFilter
+├── services/         SecurityService, RefreshTokenService, CaptchaService, PasswordResetTokenService
+└── web/              контроллеры, DTO, обработчик ошибок
+```
 
-## Collaborate with your team
+---
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Automatically merge when pipeline succeeds](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+## Модель данных
 
-## Test and Deploy
+**PostgreSQL** (схема `auth_db`)
 
-Use the built-in continuous integration in GitLab.
+| Таблица | Содержимое |
+|---|---|
+| `app_users` | `id` (UUID), `email`, `password` (BCrypt), `first_name`, `last_name` |
+| `roles` | `id`, `authority` (`ROLE_USER` / `ROLE_ADMIN`), `user_id` |
+| `password_reset_tokens` | `id`, `user_id`, `token` (уникальный), `expiry_date` |
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+**Redis** — `RefreshToken` в keyspace `refresh_token`, TTL 60 минут
+(`RedisConfiguration.RefreshTokenKeyspaceConfiguration`). Истечение ключа логируется
+в `RedisExpirationEvent`.
 
-***
+**MongoDB** — коллекция `captchas`: `_id` = secret, `code`, `expiresAt` (5 минут).
 
-# Editing this README
+---
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## API
 
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Базовый путь — `/api/v1/auth`. Полная схема доступна в Swagger UI.
 
-## Name
-Choose a self-explaining name for your project.
+### Эндпоинты
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+| Метод | Путь | Описание |
+|---|---|---|
+| `POST` | `/register` | Регистрация. Тело — `CreateUserRequest`, требуется cookie `CAPTCHA_SECRET`. `201 Created` |
+| `POST` | `/login` | Вход. Тело — `LoginRequest`. Возвращает `accessToken` + `refreshToken` |
+| `GET` | `/captcha` | Генерирует капчу, возвращает `{secret, image}` (PNG в base64) и ставит HttpOnly-cookie `CAPTCHA_SECRET` на 5 минут |
+| `GET` | `/validate?token=...` | Проверка подписи и срока JWT. Возвращает `true` / `false` |
+| `POST` | `/password/recovery` | Отправляет письмо со ссылкой на сброс пароля. Тело — `{"email": "..."}` |
+| `POST` | `/logout` | Удаляет refresh-токен текущего пользователя из Redis |
+| `POST` | `/change-password-link` | Смена пароля по данным `ChangedPasswordEvent` (`id`, `newPassword`) |
+| `POST` | `/change-email-link` | Смена email по данным `ChangedEmailEvent` (`id`, `newEmail`) |
+| `POST` | `/refresh` | Обменивает refresh-токен на новую пару токенов |
+| `GET` | `/password/reset?token=...` | HTML-страница ввода нового пароля (Thymeleaf) |
+| `POST` | `/password/reset/submit` | Применяет новый пароль. Form-параметры: `token`, `password` |
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Access-токен передаётся в заголовке `Authorization: Bearer <token>`; его разбирает
+`JwtTokenFilter` и складывает `AppUserDetails` в `SecurityContext`. Пути из
+`JwtTokenFilter#isPublicEndpoint` фильтр пропускает без разбора токена.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+> На `/refresh` стоит `@PreAuthorize("hasAnyAuthority('ROLE_USER','ROLE_ADMIN')")`, но
+> `@EnableMethodSecurity` в проекте нет, поэтому аннотация не применяется. В текущей
+> конфигурации все эндпоинты доступны без аутентификации — см.
+> [Замечания по безопасности](#замечания-по-безопасности).
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### Примеры
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```bash
+# 1. Получить капчу (secret приходит и в теле, и в cookie)
+curl -c cookies.txt http://localhost:8091/api/v1/auth/captcha
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+# 2. Регистрация
+curl -b cookies.txt -X POST http://localhost:8091/api/v1/auth/register \
+  -H 'Content-Type: application/json' \
+  -d '{
+        "email": "ivan@example.com",
+        "password1": "SuperSecret1",
+        "password2": "SuperSecret1",
+        "firstName": "Иван",
+        "lastName": "Иванов",
+        "captchaCode": "a1b2c"
+      }'
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+# 3. Вход
+curl -X POST http://localhost:8091/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email": "ivan@example.com", "password": "SuperSecret1"}'
+# → {"accessToken":"eyJ...","refreshToken":"5f3c..."}
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+# 4. Обновление пары токенов
+curl -X POST http://localhost:8091/api/v1/auth/refresh \
+  -H 'Authorization: Bearer eyJ...' \
+  -H 'Content-Type: application/json' \
+  -d '{"refreshToken": "5f3c..."}'
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+# 5. Проверка токена (вызывается другими сервисами)
+curl "http://localhost:8091/api/v1/auth/validate?token=eyJ..."
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### Формат ошибок
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+`WebAppExceptionHandler` возвращает `{"message": "...", "description": "uri=..."}`:
 
-## License
-For open source projects, say how it is licensed.
+| Исключение | Код |
+|---|---|
+| `RefreshTokenException` | `403 Forbidden` |
+| `EntityNotFoundException` | `404 Not Found` |
+| `AlreadyExitsException`, прочие `RuntimeException` | `400 Bad Request` |
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Бизнес-проверки регистрации (занятый email, несовпадение паролей, неверная капча)
+возвращают `201` с текстом причины в поле `message` — статус-код здесь не отражает результат.
+
+---
+
+## Kafka
+
+| Направление | Топик (свойство) | Значение по умолчанию | Событие |
+|---|---|---|---|
+| Producer | `app.kafka.kafkaUserTopic` | `user-topic` | `NewUserRegisteredEvent` — после успешной регистрации |
+| Consumer | `app.kafka.kafkaUserEmailChanged` | `user.email.changed` | `ChangedEmailEvent` |
+| Consumer | `app.kafka.kafkaUserPasswordChanged` | `user.password.changed` | `ChangedPasswordEvent` |
+
+Group id — `app.kafka.kafkaGroupId` (`kafka-group-id`). Сериализация — JSON
+(`JsonSerializer` / `JsonDeserializer` с `TRUSTED_PACKAGES=*`).
+
+> `KafkaEventListener` объявлен как `abstract`, поэтому Spring не создаёт его бин
+> и консьюмеры сейчас не поднимаются. Чтобы включить обработку входящих событий,
+> класс нужно сделать конкретным.
+
+---
+
+## Конфигурация
+
+Основные настройки — `src/main/resources/application.yml`. В Docker они переопределяются
+переменными окружения из `docker-compose.yml`.
+
+| Свойство / переменная | По умолчанию | Назначение |
+|---|---|---|
+| `SERVER_PORT` | `8081` | Порт приложения |
+| `SPRING_DATASOURCE_URL` | `jdbc:postgresql://postgres-db:5432/auth_db` | PostgreSQL |
+| `SPRING_DATASOURCE_USERNAME` / `_PASSWORD` | `postgres` / `postgres` | Доступ к БД |
+| `SPRING_DATA_REDIS_HOST` / `_PORT` | `redis` / `6379` | Redis |
+| `SPRING_DATA_MONGODB_URI` | `mongodb://root:root@mongodb:27017/appdatabase?authSource=admin` | MongoDB |
+| `SPRING_KAFKA_BOOTSTRAP_SERVERS` | `kafka-broker:9092` | Kafka |
+| `EUREKA_CLIENT_SERVICE_URL_DEFAULT_ZONE` | `http://ms-eureka:8761/eureka/` | Service Discovery |
+| `app.jwt.secret` | задан в `application.yml` | Ключ подписи HS256 |
+| `app.jwt.tokenExpiration` | `600s` | Время жизни access-токена |
+| `app.jwt.refreshTokenExpiration` | `43200m` (30 дней) | Время жизни refresh-токена |
+| `app.password-reset.expiration-minutes` | `30` | Время жизни ссылки сброса пароля |
+| `spring.mail.username` / `password` | пусто | SMTP-аккаунт для писем (Gmail, порт 587) |
+
+Что нужно заполнить перед запуском:
+
+1. **`spring.mail.username` / `spring.mail.password`** — без них восстановление пароля падает при отправке письма.
+2. **`app.jwt.secret`** — сейчас тестовое значение лежит в репозитории; для любого не-локального окружения замените его на секрет из переменной окружения.
+3. **Ссылка в письме** — хост зашит в `SecurityServiceImpl#recoveryPassword` (`https://185.129.146.54:8765/...`). При смене адреса шлюза правится в коде.
+
+---
+
+## Запуск
+
+### Требования
+
+- JDK 21
+- Maven (или встроенный `./mvnw`)
+- Docker и Docker Compose — для инфраструктуры
+- Работающие PostgreSQL, Redis, MongoDB, Kafka и Eureka
+
+### Схема базы данных
+
+`spring.jpa.hibernate.ddl-auto: validate`, а changelog Liquibase
+(`db/changelog/db.changelog-master.xml`) пустой — включение начального скрипта закомментировано.
+Это значит, что таблицы `app_users`, `roles` и `password_reset_tokens` в схеме `auth_db`
+нужно создать до старта приложения (вручную или добавив changeset в changelog),
+иначе Hibernate прервёт запуск на валидации.
+
+Hikari создаёт саму схему автоматически: `connection-init-sql: CREATE SCHEMA IF NOT EXISTS auth_db`.
+
+### Локально
+
+```bash
+./mvnw clean package
+java -jar target/authentication-0.0.1-SNAPSHOT.jar
+```
+
+Хосты по умолчанию (`postgres-db`, `redis`, `mongodb`, `kafka-broker`, `ms-eureka`) рассчитаны
+на docker-сеть. Для запуска вне Docker переопределите их, например:
+
+```bash
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/auth_db \
+SPRING_DATA_REDIS_HOST=localhost \
+SPRING_DATA_MONGODB_URI=mongodb://root:root@localhost:27017/appdatabase?authSource=admin \
+SPRING_KAFKA_BOOTSTRAP_SERVERS=localhost:9092 \
+java -jar target/authentication-0.0.1-SNAPSHOT.jar
+```
+
+### Docker Compose
+
+Compose поднимает сервис вместе с Redis и MongoDB и подключается к внешней сети
+`infrastructure_social-network`, где живут PostgreSQL, Kafka и Eureka.
+
+```bash
+./mvnw clean package -DskipTests
+docker build -t ms-authentication:latest .
+docker compose up -d
+```
+
+После запуска:
+
+- API — http://localhost:8091/api/v1/auth
+- Swagger UI — http://localhost:8091/swagger-ui.html
+- Health — http://localhost:8091/actuator/health
+
+---
+
+## Тесты
+
+```bash
+./mvnw test
+```
+
+Покрыты: `AuthControllerTest`, `PasswordResetControllerTest`, `SecurityServiceImplTest`,
+`JwtUtilsTest`, `JwtTokenFilterTest`, `SecurityConfigurationTest`.
+
+---
+
+## CI/CD
+
+`.gitlab-ci.yml`, две стадии, только для ветки `master`:
+
+1. **build** — `mvn clean package -DskipTests`, сборка Docker-образа с тегами
+   `<timestamp>` и `latest`, публикация в Docker Hub.
+2. **deploy** — на сервере (`/srv/microservices/ms-authentication`): удаление старых
+   бэкап-образов, `docker commit` текущего контейнера в `backup-<дата>`, остановка
+   и удаление контейнера, подстановка нового тега в `.env`, `docker compose up -d`,
+   `docker image prune`.
+
+Требуемые CI-переменные: `DOCKER_USER`, `DOCKERHUB_USER`, `DOCKERHUB_PASSWORD`.
